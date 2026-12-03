@@ -1,0 +1,64 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ printf "%s-cluster" $.Release.Name | trunc 63 | trimSuffix "-" }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Chart.Name | quote }}
+    app.kubernetes.io/instance: {{ .Release.Name | quote }}
+    app.kubernetes.io/managed-by: {{ .Release.Service | quote }}
+spec:
+  {{- with .Values.description }}
+  description: {{ . | quote }}
+  {{- end }}
+  instances: {{ .Values.instances }}
+  {{- with .Values.imageName }}
+  imageName: {{ . | quote }}
+  {{- end }}
+  enablePDB: {{ .Values.enablePDB }}
+  enableSuperuserAccess: {{ .Values.enableSuperuserAccess }}
+  primaryUpdateStrategy: {{ .Values.primaryUpdateStrategy | quote }}
+  bootstrap:
+    initdb:
+      database: {{ .Values.database.name | quote }}
+      {{- with .Values.database.owner }}
+      owner: {{ . | quote }}
+      {{- end }}
+      {{- with .Values.database.encoding }}
+      encoding: {{ . | quote }}
+      {{- end }}
+  storage:
+    size: {{ .Values.storage.size | quote }}
+    {{- with .Values.storage.storageClass }}
+    storageClass: {{ . | quote }}
+    {{- end }}
+    resizeInUseVolumes: {{ .Values.storage.resizeInUseVolumes }}
+  {{- $resources := .Values.resources | default dict }}
+  {{- $req := $resources.requests | default dict }}
+  {{- $lim := $resources.limits | default dict }}
+  {{- if or $req.cpu $req.memory $lim.cpu $lim.memory }}
+  resources:
+    {{- if or $req.cpu $req.memory }}
+    requests:
+      {{- with $req.cpu }}
+      cpu: {{ . | quote }}
+      {{- end }}
+      {{- with $req.memory }}
+      memory: {{ . | quote }}
+      {{- end }}
+    {{- end }}
+    {{- if or $lim.cpu $lim.memory }}
+    limits:
+      {{- with $lim.cpu }}
+      cpu: {{ . | quote }}
+      {{- end }}
+      {{- with $lim.memory }}
+      memory: {{ . | quote }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- if and .Values.postgresql .Values.postgresql.parameters }}
+  postgresql:
+    parameters:
+      {{- toYaml .Values.postgresql.parameters | nindent 6 }}
+  {{- end }}

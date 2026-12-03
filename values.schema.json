@@ -1,0 +1,131 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PostgreSQL Cluster (CloudNativePG) blueprint values",
+  "type": "object",
+  "properties": {
+    "global": {
+      "type": "object"
+    },
+    "instances": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "Number of PostgreSQL instances in the cluster."
+    },
+    "imageName": {
+      "type": "string",
+      "default": "",
+      "description": "Container image name (tag or digest) for PostgreSQL."
+    },
+    "description": {
+      "type": "string",
+      "default": "",
+      "description": "Description of this PostgreSQL cluster."
+    },
+    "enablePDB": {
+      "type": "boolean",
+      "default": true,
+      "description": "Manage PodDisruptionBudget resources within the cluster."
+    },
+    "enableSuperuserAccess": {
+      "type": "boolean",
+      "default": false,
+      "description": "Enable superuser access and automatic SuperuserSecret management."
+    },
+    "primaryUpdateStrategy": {
+      "type": "string",
+      "enum": ["unsupervised", "supervised"],
+      "default": "unsupervised",
+      "description": "Deployment strategy for upgrading the primary server during rolling updates."
+    },
+    "database": {
+      "type": "object",
+      "description": "Initial application database configuration via initdb.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "default": "app",
+          "description": "Name of the initial application database."
+        },
+        "owner": {
+          "type": "string",
+          "default": "",
+          "description": "Owner role of the initial application database (defaults to database name if empty)."
+        },
+        "encoding": {
+          "type": "string",
+          "default": "UTF8",
+          "description": "Database encoding passed to initdb."
+        }
+      },
+      "required": ["name"]
+    },
+    "storage": {
+      "type": "object",
+      "description": "Persistent storage configuration for PostgreSQL instances.",
+      "properties": {
+        "size": {
+          "type": "string",
+          "default": "1Gi",
+          "description": "PersistentVolumeClaim storage size."
+        },
+        "storageClass": {
+          "type": "string",
+          "default": "",
+          "description": "StorageClass for PVCs (uses cluster default if empty)."
+        },
+        "resizeInUseVolumes": {
+          "type": "boolean",
+          "default": true,
+          "description": "Resize existing PVCs in use."
+        }
+      },
+      "required": ["size"]
+    },
+    "resources": {
+      "type": "object",
+      "description": "Compute resource requests and limits for each instance pod.",
+      "properties": {
+        "requests": {
+          "type": "object",
+          "properties": {
+            "cpu": {
+              "type": "string",
+              "default": "100m"
+            },
+            "memory": {
+              "type": "string",
+              "default": "256Mi"
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "cpu": {
+              "type": "string",
+              "default": "500m"
+            },
+            "memory": {
+              "type": "string",
+              "default": "512Mi"
+            }
+          }
+        }
+      }
+    },
+    "postgresql": {
+      "type": "object",
+      "description": "PostgreSQL engine configuration.",
+      "properties": {
+        "parameters": {
+          "type": "object",
+          "description": "PostgreSQL configuration parameters (postgresql.conf).",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

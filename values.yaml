@@ -1,0 +1,27 @@
+instances: 1
+imageName: ""
+description: ""
+enablePDB: true
+enableSuperuserAccess: false
+primaryUpdateStrategy: unsupervised
+
+database:
+  name: app
+  owner: ""
+  encoding: UTF8
+
+storage:
+  size: 1Gi
+  storageClass: ""
+  resizeInUseVolumes: true
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+postgresql:
+  parameters: {}
