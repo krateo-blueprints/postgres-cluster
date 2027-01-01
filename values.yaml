@@ -1,4 +1,5 @@
 instances: 1
+# Empty: a new database gets PostgreSQL 18, and a database that exists keeps the image it has.
 imageName: ""
 description: ""
 enablePDB: true
