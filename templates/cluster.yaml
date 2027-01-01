@@ -12,8 +12,25 @@ spec:
   description: {{ . | quote }}
   {{- end }}
   instances: {{ .Values.instances }}
-  {{- with .Values.imageName }}
+  {{- /* A new database gets PostgreSQL 18. A database that exists keeps the image in its live spec, and an image is never dropped:
+       without one the operator would fill in its own default, which can be another major version. */ -}}
+  {{- $image := .Values.imageName | default "" }}
+  {{- if not $image }}
+  {{- $live := lookup "postgresql.cnpg.io/v1" "Cluster" .Release.Namespace (printf "%s-cluster" .Release.Name | trunc 63 | trimSuffix "-") | default dict }}
+  {{- if $live }}
+  {{- $image = dig "spec" "imageName" "" $live }}
+  {{- else }}
+  {{- $image = "ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:f438b123b736732a3632dd6475336f28f5ba6f0ae947f0a857d554b03d4d980d" }}
+  {{- end }}
+  {{- end }}
+  {{- with $image }}
   imageName: {{ . | quote }}
+  {{- end }}
+  # Before a restart PostgreSQL can wait for its clients to leave. An app that keeps its connections open never leaves, so the
+  # database would only be away for longer: three minutes with an operator that has this on by default. Saved data is safe either way.
+  smartShutdownTimeout: 0
+  {{- if ne (.Values.serviceAccount | default "operator") "operator" }}
+  serviceAccountName: {{ printf "%s-cluster" .Release.Name | trunc 63 | trimSuffix "-" }}
   {{- end }}
   enablePDB: {{ .Values.enablePDB }}
   enableSuperuserAccess: {{ .Values.enableSuperuserAccess }}

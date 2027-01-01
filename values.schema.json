@@ -15,7 +15,7 @@
     "imageName": {
       "type": "string",
       "default": "",
-      "description": "Container image name (tag or digest) for PostgreSQL."
+      "description": "PostgreSQL image (tag or digest). Empty: a new database gets PostgreSQL 18, and a database that exists keeps the image it has."
     },
     "description": {
       "type": "string",
@@ -113,6 +113,13 @@
           }
         }
       }
+    },
+    "serviceAccount": {
+      "type": "string",
+      "title": "Database's ServiceAccount",
+      "description": "The ServiceAccount of the database can be named. Its name is the database's own (the Cluster's name). operator: leave it to the operator. existing: name it, for a database that exists already; a new one would wait. create: name it and make it, for any database; the account of a new database stays after the order is deleted.",
+      "enum": ["operator", "existing", "create"],
+      "default": "operator"
     },
     "postgresql": {
       "type": "object",

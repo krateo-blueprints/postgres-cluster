@@ -1,4 +1,5 @@
 instances: 1
+# Empty: a new database gets PostgreSQL 18, and a database that exists keeps the image it has.
 imageName: ""
 description: ""
 enablePDB: true
@@ -25,3 +26,8 @@ resources:
 
 postgresql:
   parameters: {}
+
+# The ServiceAccount of the database can be named. Its name is the database's own (the Cluster's name).
+# operator: leave it to the operator. existing: name it, for a database that exists already; a new one would wait.
+# create: name it and make it, for any database.
+serviceAccount: operator
