@@ -12,7 +12,8 @@ The ServiceAccount of the database can be named (the `Cluster`'s `spec.serviceAc
 | `existing` | a database that exists already; a new one would wait, because the account isn't there | names the account in the `Cluster` |
 | `create` | any database | names it and makes it. On a database that exists already, Krateo takes over its account and the database keeps running; plain Helm refuses |
 
-**What stays after deletion:** the account of a database that was ordered with `create`, also when you change to another choice later. Delete it by hand when no database
+**What stays after deletion:** the account of a database that was ordered with `create`, also when you change to another choice later. An account
+that `create` took over from an existing database is deleted with that database. Delete it by hand when no database
 uses it: `kubectl -n <namespace> delete serviceaccount <release name>-cluster`.
 
 **Image pull secrets:** with `existing` and `create` the operator adds none to the account. If the database's image needs one, put it on the
