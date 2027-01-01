@@ -15,6 +15,9 @@ spec:
   {{- with .Values.imageName }}
   imageName: {{ . | quote }}
   {{- end }}
+  {{- with (.Values.serviceAccount | default dict).name }}
+  serviceAccountName: {{ . | quote }}
+  {{- end }}
   enablePDB: {{ .Values.enablePDB }}
   enableSuperuserAccess: {{ .Values.enableSuperuserAccess }}
   primaryUpdateStrategy: {{ .Values.primaryUpdateStrategy | quote }}
